@@ -138,6 +138,20 @@ Quero quero compartilhar  essa ideia com você.</textarea
                   <span id="metrics"></span><span id="reading"></span>
                 </div>
               </div>
+              <details id="review-preview" class="review-preview">
+                <summary>Comparar antes e depois</summary>
+                <p id="preview-count"></p>
+                <div class="preview-grid">
+                  <section aria-labelledby="preview-before-label">
+                    <h3 id="preview-before-label">Texto atual</h3>
+                    <p id="preview-before"></p>
+                  </section>
+                  <section aria-labelledby="preview-after-label">
+                    <h3 id="preview-after-label">Com todas as correções possíveis em lote</h3>
+                    <p id="preview-after"></p>
+                  </section>
+                </div>
+              </details>
               <div class="studio-footer">
                 <div>
                   <button id="undo" type="button" disabled>Desfazer</button
@@ -172,7 +186,7 @@ Quero quero compartilhar  essa ideia com você.</textarea
                   data-filter="grammar"
                   aria-pressed="false"
                 >
-                  Repetições <span>1</span></button
+                  Gramática <span>1</span></button
                 ><button
                   type="button"
                   data-filter="typography"
@@ -185,6 +199,12 @@ Quero quero compartilhar  essa ideia com você.</textarea
                   aria-pressed="false"
                 >
                   Ortografia <span>0</span>
+                </button><button
+                  type="button"
+                  data-filter="punctuation"
+                  aria-pressed="false"
+                >
+                  Pontuação <span>0</span>
                 </button>
               </div>
               <p id="status" role="status" aria-live="polite"></p>
@@ -193,7 +213,7 @@ Quero quero compartilhar  essa ideia com você.</textarea
                 <span aria-hidden="true">✓</span>
                 <p>
                   Nenhuma sugestão neste filtro.<br /><small
-                    >As regras locais verificam repetições, espaços e algumas regras do português.</small
+                    >A revisão local verifica gramática, ortografia, pontuação e espaçamento.</small
                   >
                 </p>
               </div>
