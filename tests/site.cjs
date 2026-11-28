@@ -69,7 +69,7 @@ const types = {
     const writing = page.locator("#writing");
     const original = await writing.inputValue();
     assert.equal(await page.locator("#highlight-text mark").count(), 2);
-    await page.getByRole("button", { name: /^Repetições/ }).click();
+    await page.getByRole("button", { name: /^Gramática/ }).click();
     assert.equal(await page.locator(".suggestion").count(), 1);
     assert.equal(
       await page.locator(".suggestion").getAttribute("data-category"),
@@ -119,6 +119,21 @@ const types = {
     );
     assert.equal(await page.locator(".suggestion").count(), 2);
     assert.equal(await page.locator("#undo").isDisabled(), true);
+    await page.getByText("Comparar antes e depois", { exact: true }).click();
+    await page.waitForFunction((text) => document.querySelector("#preview-before").textContent === text, original);
+    const preview = await page.locator("#preview-after").textContent();
+    assert.equal(preview, original.replace("Quero quero", "Quero").replace("  ", " "));
+    assert.equal(await writing.inputValue(), original);
+    await page.getByRole("button", { name: "Aplicar tudo", exact: true }).click();
+    assert.equal(await writing.inputValue(), preview);
+    await page.getByRole("button", { name: "Desfazer", exact: true }).click();
+    assert.equal(await writing.inputValue(), original);
+    await writing.fill("Olá , equipe!");
+    await page.getByRole("button", { name: /^Pontuação/ }).click();
+    assert.equal(await page.locator(".suggestion[data-category=punctuation]").count(), 1);
+    assert.equal(await page.locator("#preview-after").textContent(), "Olá, equipe!");
+    await page.getByText("Comparar antes e depois", { exact: true }).click();
+    await page.reload();
     await page
       .getByRole("button", { name: /Aplicar: Palavra duplicada/ })
       .click();
@@ -302,7 +317,7 @@ const types = {
     await page.keyboard.press("Tab");
     assert.equal(
       await page
-        .locator("#undo")
+        .locator("#review-preview summary")
         .evaluate((el) => el === document.activeElement),
       true,
     );

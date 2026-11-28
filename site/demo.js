@@ -8,6 +8,9 @@
   const focus = document.querySelector("#focus");
   const theme = document.querySelector("#theme");
   const copy = document.querySelector("#copy");
+  const applyAll = document.querySelector("#apply-all");
+  const preview = document.querySelector("#review-preview");
+  let batch = null;
   const examples = {
     idea: writing.value,
     email:
@@ -55,6 +58,20 @@
         String(button.dataset.example === selection),
       );
     });
+  }
+
+  function buildBatch(text, issues) {
+    let end = 0;
+    let count = 0;
+    const parts = [];
+    for (const issue of issues) {
+      if (issue.start < end || !issue.replacements.length) continue;
+      parts.push(text.slice(end, issue.start), issue.replacements[0]);
+      end = issue.end;
+      count++;
+    }
+    parts.push(text.slice(end));
+    return { text, result: parts.join(""), count };
   }
 
   function render(message = "") {
@@ -169,8 +186,9 @@
       status.textContent += " Exibindo as primeiras 20 sugestões.";
     undo.disabled = previous === null;
     copy.disabled = !text.trim();
-    const applyAll = document.querySelector("#apply-all");
-    if (applyAll) applyAll.disabled = issues.length === 0;
+    batch = buildBatch(text, issues);
+    applyAll.disabled = batch.count === 0;
+    if (preview.open) renderPreview();
     syncExamples();
   }
 
@@ -192,33 +210,28 @@
     render("Texto limpo. Use Desfazer para recuperar seu rascunho.");
     writing.focus({ preventScroll: true });
   });
-  const applyAllBtn = document.querySelector("#apply-all");
-  if (applyAllBtn) {
-    applyAllBtn.addEventListener("click", () => {
-      const text = writing.value;
-      const issues = engine.merge(engine.allLocalIssues(text), text);
-      const selected = [];
-      let end = -1;
-      for (const issue of issues) {
-        if (issue.start >= end && issue.replacements?.length) {
-          selected.push(issue);
-          end = issue.end;
-        }
-      }
-      if (!selected.length) return;
-      previous = { text, selection };
-      let result = text;
-      for (const issue of selected.reverse()) {
-        result =
-          result.slice(0, issue.start) +
-          issue.replacements[0] +
-          result.slice(issue.end);
-      }
-      writing.value = result;
-      render("Todas as sugestões locais foram aplicadas. Use Desfazer se desejar.");
-      writing.focus({ preventScroll: true });
-    });
+  function renderPreview() {
+    document.querySelector("#preview-before").textContent = batch.text || "Sem texto";
+    document.querySelector("#preview-after").textContent = batch.result || "Sem texto";
+    document.querySelector("#preview-count").textContent = batch.count
+      ? `${batch.count} ${batch.count === 1 ? "alteração disponível" : "alterações disponíveis"}`
+      : "Nenhuma alteração disponível.";
   }
+  preview.addEventListener("toggle", () => {
+    if (preview.open) renderPreview();
+  });
+  applyAll.addEventListener("click", () => {
+    if (writing.value !== batch.text) {
+      render();
+      return;
+    }
+    if (!batch.count) return;
+    const { text, result, count } = batch;
+    previous = { text, selection };
+    writing.value = result;
+    render(`${count} ${count === 1 ? "sugestão aplicada" : "sugestões aplicadas"}. Use Desfazer para recuperar o texto anterior.`);
+    writing.focus({ preventScroll: true });
+  });
   undo.addEventListener("click", () => {
     if (previous === null) return;
     writing.value = previous.text;
@@ -335,7 +348,7 @@
     }
     if (event.key === "Tab") {
       const controls = [
-        ...shell.querySelectorAll("button:not(:disabled), textarea, a[href]"),
+        ...shell.querySelectorAll("button:not(:disabled), textarea, summary, a[href]"),
       ].filter((element) => element.getClientRects().length);
       const first = controls[0],
         last = controls.at(-1);
